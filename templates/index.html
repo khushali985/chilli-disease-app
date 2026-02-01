@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chilli Disease Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        img {
+            max-width: 100%;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .result {
+            margin-top: 20px;
+        }
+
+        .confidence {
+            font-weight: bold;
+        }
+
+        /* ===== MEDIA QUERIES ===== */
+
+        /* Small devices (phones, up to 600px) */
+        @media only screen and (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 15px;
+                width: 100%;
+                box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            button {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+
+            .result h3 {
+                font-size: 1.2rem;
+            }
+
+            img {
+                max-width: 100%;
+            }
+        }
+
+        /* Medium devices (tablets, 601px to 900px) */
+        @media only screen and (min-width: 601px) and (max-width: 900px) {
+            .container {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            button {
+                padding: 9px 18px;
+                font-size: 1rem;
+            }
+
+            .result h3 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Large devices (desktops, above 900px) */
+        @media only screen and (min-width: 901px) {
+            .container {
+                max-width: 700px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Chilli Disease Detection</h2>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <br><br>
+    <button onclick="predictDisease()">Predict</button>
+
+    <div class="result" id="result" style="display:none;">
+        <h3>Prediction Result</h3>
+
+        <p><strong>Disease:</strong> <span id="disease"></span></p>
+        <p class="confidence"><strong>Confidence:</strong> <span id="confidence"></span></p>
+        <p style="color:red;" id="warning"></p>
+
+
+        <p><strong>Treatment (English):</strong></p>
+        <p id="treatment_en"></p>
+
+        <p><strong>ઉપચાર (ગુજરાતી):</strong></p>
+        <p id="treatment_gu"></p>
+
+        <h4>Grad-CAM Heatmap</h4>
+        <img id="heatmap">
+    </div>
+</div>
+
+<script>
+async function predictDisease() {
+    const input = document.getElementById("imageInput");
+    if (!input.files.length) {
+        alert("Please select an image");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", input.files[0]);
+
+    const response = await fetch("/predict", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("disease").innerText = data.disease;
+    document.getElementById("confidence").innerText = data.confidence;
+    document.getElementById("warning").innerText = data.warning || "";
+    document.getElementById("treatment_en").innerText = data.treatment_en;
+    document.getElementById("treatment_gu").innerText = data.treatment_gu;
+
+    document.getElementById("heatmap").src = data.heatmap_url;
+}
+</script>
+
+</body>
+</html>
